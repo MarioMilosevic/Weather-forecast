@@ -1,0 +1,55 @@
+Vremenska prognoza (finalni projekat)
+
+Najveći
+20-30 sati
+Finalni projekat kursa koji spaja skoro sve pređeno gradivo.
+Napraviti desktop aplikaciju u Tkinter-u za vremensku prognozu.
+Korisnik upisuje grad, a aplikacija preko javnog API-ja (npr. OpenWeatherMap) dobavlja trenutno vreme i prognozu
+za narednih 5 dana.
+API ključ čuva se u .env fajlu i nikada ne ide na GitHub.
+Svaka pretraga čuva se u MySQL bazi, a prognoza se prikazuje i kao grafikon.
+Kod je organizovan u klase i module.
+
+Šta ćete naučiti
+- Slati HTTP zahteve bibliotekom requests i čitati JSON odgovore
+- Raditi sa API ključem i čuvati ga u .env fajlu
+- Obraditi greške sa try i except (nema interneta, pogrešan grad, pogrešan ključ)
+- Napraviti grafički interfejs u Tkinter-u
+- Čuvati podatke u MySQL bazi kroz klase
+- Prikazati podatke grafikonom
+- Samostalno čitati dokumentaciju API-ja
+- Organizovati veći projekat u klase, module i Git repozitorijum
+
+Zahtevi
+- API ključ čita se iz .env fajla pomoću python-dotenv. Fajl .env je u .gitignore, a u repozitorijumu postoji
+.env.example bez pravog ključa
+- Glavni prozor ima polje za grad, dugme za pretragu i prostor za rezultat
+- Trenutno vreme prikazuje: grad i državu, temperaturu, osećaj temperature, vlažnost, brzinu vetra i opis (npr. 'oblačno')
+- Prognoza za 5 dana prikazuje za svaki dan najnižu i najvišu temperaturu
+- Grad se pre slanja zahteva proverava: ne sme biti prazan i sme sadržati samo slova, razmake i crticu (regex)
+- Sve greške hvataju se sa try i except i prikazuju korisniku u prozoru, npr. 'Grad nije pronađen', 'Nema internet konekcije', 'Neispravan API ključ'. Aplikacija ne sme da se zatvori zbog greške
+- Proverava se status kod odgovora pre čitanja podataka
+- Svaka uspešna pretraga upisuje se u tabelu searches (grad, temperatura, opis, vreme pretrage)
+- Stranica Istorija prikazuje poslednjih 20 pretraga, a klik na pretragu ponovo učitava vreme za taj grad
+- Dugme Grafikon prikazuje Matplotlib grafikon temperature za narednih 5 dana (najniža i najviša temperatura kao dve linije, sa legendom)
+- Rad sa API-jem je u jednoj klasi (npr. WeatherApi), rad sa bazom u drugoj, a interfejs u posebnim modulima
+- Projekat je na GitHub-u sa README fajlom koji objašnjava kako se projekat pokreće i gde se dobija API ključ
+
+Predlog koraka
+1. Napraviti nalog na API servisu, dobiti besplatan ključ i pročitati dokumentaciju za trenutno vreme i prognozu
+2. Napraviti .env i .gitignore, pa povezati projekat sa GitHub-om
+3. U terminalu, bez interfejsa, poslati prvi zahtev i ispisati odgovor sa print
+4. Napraviti WeatherApi klasu sa metodama za trenutno vreme i prognozu i dodati try i except
+5. Napraviti tabelu searches i klasu za rad sa bazom
+6. Napraviti glavni prozor sa pretragom i prikazom trenutnog vremena
+7. Dodati prikaz prognoze za 5 dana i grafikon
+8. Dodati stranicu Istorija
+9. Testirati: nepostojeći grad, prazno polje, isključen internet, pogrešan ključ u .env
+10. Napisati README i uraditi poslednji push
+
+Bonus zadaci
+- Ikonica vremena (sunce, oblak, kiša) iz odgovora API-ja prikazana pomoću Pillow-a
+- Omiljeni gradovi: dugme za dodavanje u omiljene i lista omiljenih koja se učitava pri pokretanju
+- Izbor jedinica: Celzijus ili Farenhajt
+- Statistika iz istorije: najčešće pretraživani grad i najtoplija zabeležena temperatura
+- Notifikacija ako prognoza za sutra najavljuje kišu za omiljeni grad
