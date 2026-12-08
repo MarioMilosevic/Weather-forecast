@@ -58,6 +58,8 @@ class WeatherApp:
         self.create_main_header(main)
         self.create_current_weather_section(main)
         self.create_five_day_forecast_section(main)
+        self.create_chart_button(main)
+        self.create_favorites_button(main)
 
 
 
@@ -114,6 +116,24 @@ class WeatherApp:
 
         for _ in range(5):
             self.create_day_widget(row)
+
+
+    def create_action(self, window):
+        actions = tk.Frame(window)
+        actions.pack(fill='x', pady=10)
+
+        self.create_chart_button(actions)
+        self.create_favorites_button(actions)
+
+    def create_chart_button(self, window):
+        chart = tk.Button(window, text="Chart", cursor='hand2',
+                          font=("Arial", 14), padx=16, pady=6)
+        chart.pack(side='left', padx=(0, 10))  # 10px razmaka desno
+
+    def create_favorites_button(self, window):
+        favorites = tk.Button(window, text="Add to favorites", cursor='hand2',
+                              font=("Arial", 14), padx=16, pady=6)
+        favorites.pack(side='left')
 
     def create_day_widget(self, row):
         card = tk.Frame(row, highlightthickness=1,
