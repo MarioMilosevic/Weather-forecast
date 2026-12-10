@@ -1,9 +1,7 @@
 import tkinter as tk
-from pydoc import text
-from textwrap import fill
-from tkinter import font
+from constants import SIDEBAR_OPTIONS, TEMP_UNITS, CELSIUS, SEARCH, WEATHER_FORECAST, GEOMETRY_SIZE, ARIAL, UNITS, \
+    HISTORY, STATS
 
-from constants import SIDEBAR_OPTIONS, TEMP_UNITS, CELSIUS, SEARCH, WEATHER_FORECAST, GEOMETRY_SIZE, ARIAL, UNITS
 
 class WeatherApp:
     def __init__(self):
@@ -13,6 +11,7 @@ class WeatherApp:
         self.window.geometry(GEOMETRY_SIZE)
         self.unit = tk.StringVar(value=CELSIUS)
         self.selected_sidebar_option = SEARCH
+        self.sidebar_buttons = {}
 
 
     def create_header(self):
@@ -41,25 +40,38 @@ class WeatherApp:
         line.pack(fill='x', pady=(10, 0))
 
     def create_sidebar(self):
-        sidebar = tk.Frame(self.window, width=250)
+        sidebar = tk.Frame(self.window, width=220)
         sidebar.pack(side='left', fill='y')
         sidebar.pack_propagate(False)
 
         for option in SIDEBAR_OPTIONS:
-            button = tk.Button(sidebar, text=option, font=(ARIAL, 12), cursor="hand2")
+            button = tk.Button(sidebar,
+                               text=option,
+                               font=(ARIAL, 12),
+                               cursor="hand2",
+                               command=lambda opt = option : self.change_sidebar_option(opt))
             button.pack(fill='x', pady=10)
+            self.sidebar_buttons[option] = button
+        self.update_sidebar_styles()
+
         line = tk.Frame(self.window, width=1, bg='lightgray')
         line.pack(side='left', fill='y', padx=10)
 
 
-    def create_main(self, ):
+    def create_main(self):
         main = tk.Frame(self.window)
         main.pack(side='left', fill='both', expand=True)
         self.create_main_header(main)
-        self.create_current_weather_section(main)
-        self.create_five_day_forecast_section(main)
-        self.create_chart_button(main)
-        self.create_favorites_button(main)
+
+        if self.selected_sidebar_option == SEARCH :
+            self.create_current_weather_section(main)
+            self.create_five_day_forecast_section(main)
+            self.create_chart_button(main)
+            self.create_favorites_button(main)
+        elif self.selected_sidebar_option == HISTORY :
+            print("treba history")
+        elif self.selected_sidebar_option == STATS :
+            print("treba stats")
 
 
 
@@ -145,7 +157,16 @@ class WeatherApp:
         tk.Label(card, text="14C", font=("Arial", 16)).pack()
         tk.Label(card, text="6C", font=("Arial", 10)).pack()
 
+    def change_sidebar_option(self, option):
+        self.selected_sidebar_option = option
+        self.update_sidebar_styles()
 
+    def update_sidebar_styles(self):
+        for option, button in self.sidebar_buttons.items():
+            if option == self.selected_sidebar_option:
+                button.config(bg='#2563eb', fg='white', relief='sunken')
+            else:
+                button.config(bg='#f0f0f0', fg='black', relief='raised')
 
 
     def start(self):
