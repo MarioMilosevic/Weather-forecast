@@ -20,3 +20,5 @@ TEMP_UNITS = (CELSIUS, FAHRENHEIT)
 GEOMETRY_SIZE = '1300x700'
 
 ARIAL = 'Arial'
+
+SEARCH_PAGE_COLUMNS = ('city', 'temp', 'description', 'time')

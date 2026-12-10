@@ -1,6 +1,7 @@
 import tkinter as tk
+from tkinter import ttk
 from constants import SIDEBAR_OPTIONS, TEMP_UNITS, CELSIUS, SEARCH, WEATHER_FORECAST, GEOMETRY_SIZE, ARIAL, UNITS, \
-    HISTORY, STATS
+    HISTORY, STATS, SEARCH_PAGE_COLUMNS
 
 
 class WeatherApp:
@@ -10,8 +11,9 @@ class WeatherApp:
         self.window.title(WEATHER_FORECAST)
         self.window.geometry(GEOMETRY_SIZE)
         self.unit = tk.StringVar(value=CELSIUS)
-        self.selected_sidebar_option = SEARCH
+        self.selected_sidebar_option = HISTORY
         self.sidebar_buttons = {}
+        self.main = None
 
 
     def create_header(self):
@@ -59,26 +61,27 @@ class WeatherApp:
 
 
     def create_main(self):
-        main = tk.Frame(self.window)
-        main.pack(side='left', fill='both', expand=True)
-        self.create_main_header(main)
+        if self.main is None :
+            self.main = tk.Frame(self.window)
+            self.main.pack(side='left', fill='both', expand=True)
+
+        for widget in self.main.winfo_children() :
+            widget.destroy()
+
 
         if self.selected_sidebar_option == SEARCH :
-            self.create_current_weather_section(main)
-            self.create_five_day_forecast_section(main)
-            self.create_chart_button(main)
-            self.create_favorites_button(main)
+            self.create_search_page()
         elif self.selected_sidebar_option == HISTORY :
-            print("treba history")
+            self.create_history_page()
         elif self.selected_sidebar_option == STATS :
-            print("treba stats")
+            self.create_stats_page()
 
 
 
-    def create_main_header(self, window):
+    def create_search_page_header(self, window):
         main_header = tk.Frame(window, pady=15)
         main_header.pack(fill='x')
-        search = tk.Entry(main_header, font=("Arial", 16))
+        search = tk.Entry(main_header, font=(ARIAL, 16))
         search.pack(side='left', fill='x', expand=True, )
         search_button = tk.Button(main_header, text='Search', cursor="hand2")
         search_button.pack(side='right')
@@ -137,14 +140,106 @@ class WeatherApp:
         self.create_chart_button(actions)
         self.create_favorites_button(actions)
 
+    def create_search_page(self):
+        self.create_search_page_header(self.main)
+        self.create_current_weather_section(self.main)
+        self.create_five_day_forecast_section(self.main)
+        self.create_chart_button(self.main)
+        self.create_favorites_button(self.main)
+
+    def create_history_page(self):
+        bg = self.window.cget('bg')
+
+        style = ttk.Style()
+        style.theme_use('clam')
+        style.configure('Treeview',
+                        font=(ARIAL, 16),
+                        rowheight=40,
+                        background=bg,
+                        fieldbackground=bg,
+                        borderwidth=0)
+        style.configure('Treeview.Heading',
+                        font=(ARIAL, 16, 'bold'),
+                        background=bg,
+                        relief='flat',
+                        padding=(4, 8))
+
+        title = tk.Label(self.main, text='History - last 20 searches', font=(ARIAL, 32))
+        title.pack(anchor='w', pady=(0, 15))
+
+        table = ttk.Treeview(self.main, columns=SEARCH_PAGE_COLUMNS,
+                             show='headings', height=10)
+
+        for heading in SEARCH_PAGE_COLUMNS:
+            table.heading(heading, text=heading.capitalize(), anchor='w')
+
+        # TODO: create hash-map and do for loop
+        table.column('city', width=250, anchor='w')
+        table.column('temp', width=100, anchor='w')
+        table.column('description', width=250, anchor='w')
+        table.column('time', width=200, anchor='w')
+
+        table.tag_configure('striped', background='#e2e2e2')
+        # TODO: will be rendered from database response
+        history = [
+            ('Beograd', '14°C', 'oblacno', '07.12. 14:32'),
+            ('Novi Sad', '12°C', 'kisa', '07.12. 14:30'),
+            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
+            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
+            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
+            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
+            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
+            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
+            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
+            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
+            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
+        ]
+
+        for i, row in enumerate(history):
+            tag = 'striped' if i % 2 else ''
+            table.insert('', 'end', values=row, tags=(tag,))
+
+        table.bind('<Double-1>', self.on_history_click)
+        table.pack(fill='both', expand=True )
+
+    def on_history_click(self, event):
+        table = event.widget
+        selected = table.selection()
+        if selected:
+            city = table.item(selected[0])['values'][0]
+            # TODO: forward city to search_page as an argument to show info for that city
+            # self.create_search_page(city)
+
+    def create_stats_page(self):
+        title = tk.Label(self.main, text='Statistics', font=(ARIAL, 32))
+        title.pack(anchor='w', pady=(0, 15))
+
+        cards = tk.Frame(self.main)
+        cards.pack(fill='x')
+        cards.columnconfigure(0, weight=1, uniform='cards')  # dvije jednake kolone
+        cards.columnconfigure(1, weight=1, uniform='cards')
+
+        # privremeni podaci, kasnije iz baze
+        self.create_stat_card(cards, 0, 'Most searched city', 'Beograd', '7 searches')
+        self.create_stat_card(cards, 1, 'Hottest recorded temperature', '19°C', 'Podgorica, 03.12.')
+
+    def create_stat_card(self, window, column, label, value, details):
+        card = tk.Frame(window, highlightthickness=1,
+                        highlightbackground='lightgray', padx=20, pady=15)
+        card.grid(row=0, column=column, sticky='nsew', padx=(0, 10) if column == 0 else 0)
+
+        tk.Label(card, text=label, font=(ARIAL, 12)).pack(anchor='w')
+        tk.Label(card, text=value, font=(ARIAL, 28)).pack(anchor='w', pady=4)
+        tk.Label(card, text=details, font=(ARIAL, 12)).pack(anchor='w')
+
     def create_chart_button(self, window):
         chart = tk.Button(window, text="Chart", cursor='hand2',
-                          font=("Arial", 14), padx=16, pady=6)
+                          font=(ARIAL, 14), padx=16, pady=6)
         chart.pack(side='left', padx=(0, 10))  # 10px razmaka desno
 
     def create_favorites_button(self, window):
         favorites = tk.Button(window, text="Add to favorites", cursor='hand2',
-                              font=("Arial", 14), padx=16, pady=6)
+                              font=(ARIAL, 14), padx=16, pady=6)
         favorites.pack(side='left')
 
     def create_day_widget(self, row):
@@ -154,12 +249,13 @@ class WeatherApp:
 
         tk.Label(card, text="Mon").pack()
         tk.Label(card, text="oblacno").pack()
-        tk.Label(card, text="14C", font=("Arial", 16)).pack()
-        tk.Label(card, text="6C", font=("Arial", 10)).pack()
+        tk.Label(card, text="14C", font=(ARIAL, 16)).pack()
+        tk.Label(card, text="6C", font=(ARIAL, 10)).pack()
 
     def change_sidebar_option(self, option):
         self.selected_sidebar_option = option
         self.update_sidebar_styles()
+        self.create_main()
 
     def update_sidebar_styles(self):
         for option, button in self.sidebar_buttons.items():
