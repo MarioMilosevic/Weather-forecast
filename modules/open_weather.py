@@ -38,13 +38,3 @@ class WeatherApi :
 
         except requests.exceptions.RequestException as error :
             print(f"Request failed {error}")
-
-
-instanca = WeatherApi()
-
-grad = instanca.get_city_info("Kotor", 1)
-latitude = grad[0].get('lat', 0)
-longitude = grad[0].get('lon', 0)
-
-vrijeme = instanca.get_weather_info(latitude, longitude)
-print(vrijeme)

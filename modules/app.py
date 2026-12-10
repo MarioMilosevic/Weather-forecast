@@ -2,18 +2,20 @@ import tkinter as tk
 from tkinter import ttk
 from constants import SIDEBAR_OPTIONS, TEMP_UNITS, CELSIUS, SEARCH, WEATHER_FORECAST, GEOMETRY_SIZE, ARIAL, UNITS, \
     HISTORY, STATS, SEARCH_PAGE_COLUMNS
+from open_weather import WeatherApi
 
 
-class WeatherApp:
+class WeatherApp(WeatherApi):
     def __init__(self):
         self.window = tk.Tk()
         self.window.configure(pady=10, padx=10)
         self.window.title(WEATHER_FORECAST)
         self.window.geometry(GEOMETRY_SIZE)
         self.unit = tk.StringVar(value=CELSIUS)
-        self.selected_sidebar_option = HISTORY
+        self.selected_sidebar_option = SEARCH
         self.sidebar_buttons = {}
         self.main = None
+        super().__init__()
 
 
     def create_header(self):
@@ -77,13 +79,14 @@ class WeatherApp:
             self.create_stats_page()
 
 
-
     def create_search_page_header(self, window):
-        main_header = tk.Frame(window, pady=15)
-        main_header.pack(fill='x')
-        search = tk.Entry(main_header, font=(ARIAL, 16))
+        header = tk.Frame(window, pady=15)
+        header.pack(fill='x')
+        search = tk.Entry(header, font=(ARIAL, 16))
         search.pack(side='left', fill='x', expand=True, )
-        search_button = tk.Button(main_header, text='Search', cursor="hand2")
+
+        search_button = tk.Button(header, text='Search', cursor="hand2", command=lambda : self.search_city(search.get()))
+
         search_button.pack(side='right')
 
     def create_current_weather_section(self, window):
@@ -118,15 +121,36 @@ class WeatherApp:
         wind = tk.Label(additional_info, text='Vjetar 3.4 m/s')
         wind.pack(anchor='w', pady=2)
 
+    def search_city(self, city):
+        data = super().get_city_info(city)
+        searched_city = data[0]
+        name = searched_city.get('name', "")
+        latitude = searched_city.get("lat", 0)
+        longitude = searched_city.get("lon", 0)
+        country = searched_city.get("country", "")
+        weather_info = super().get_weather_info(latitude, longitude)
+        main = weather_info['list'][0]['main']
+        weather = weather_info['list'][0]['weather'][0]
+        wind = weather_info['list'][0]['wind']
+        current_temp = main.get('temp',0)
+        min_temp = main.get('temp_min',0)
+        max_temp = main.get('temp_max', 0)
+        pressure = main.get('pressure', 0)
+        humidity = main.get('humidity', "")
+        icon = weather.get('icon', "")
+        weather_description = weather.get('description', "")
+        wind_speed = wind.get('speed', 0)
+
+
     def create_five_day_forecast_section(self, window):
         section = tk.Frame(window)
         section.pack(fill='x', pady=15)
 
         title = tk.Label(section, text='Forecast for 5 upcoming days',
-                         font=("Arial", 16))
+                         font=(ARIAL, 16))
         title.pack(anchor='w', pady=(0, 10))
 
-        row = tk.Frame(section)  # kao flex-direction: row
+        row = tk.Frame(section)
         row.pack(fill='x')
 
         for _ in range(5):
