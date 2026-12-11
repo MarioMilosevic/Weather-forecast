@@ -26,11 +26,11 @@ class WeatherApi :
         except requests.exceptions.RequestException as error:
             print(f"Request failed {error}")
 
-    def get_weather_info(self, lat, lon):
+    def get_weather_info(self, lat, lon, unit):
         try:
             response = requests.get(
                 self.weather_url,
-                params={"lat":lat, "lon":lon, "appid":self.api_key},
+                params={"lat":lat, "lon":lon, "appid":self.api_key, 'units': unit},
                 timeout=10
             )
             response.raise_for_status()
@@ -38,3 +38,11 @@ class WeatherApi :
 
         except requests.exceptions.RequestException as error :
             print(f"Request failed {error}")
+# mario = WeatherApi()
+# kotor = mario.get_city_info('Kotor')
+# # print("prvi",kotor)
+# lattitude = kotor[0].get('lat', 0)
+# longitude = kotor[0].get('lat', 0)
+#
+# vrijeme = mario.get_weather_info(lattitude, longitude, 'metric')
+# print("drugi",vrijeme)

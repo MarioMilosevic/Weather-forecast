@@ -1,21 +1,23 @@
 import tkinter as tk
 from tkinter import ttk
-from constants import SIDEBAR_OPTIONS, TEMP_UNITS, CELSIUS, SEARCH, WEATHER_FORECAST, GEOMETRY_SIZE, ARIAL, UNITS, \
-    HISTORY, STATS, SEARCH_PAGE_COLUMNS
+from constants import (SIDEBAR_OPTIONS, SEARCH, WEATHER_FORECAST, GEOMETRY_SIZE,
+                       ARIAL, UNITS,
+METRIC,
+    HISTORY, STATS, SEARCH_PAGE_COLUMNS)
 from modules.SearchPage import SearchPage
 
 
-class WeatherApp(SearchPage):
+class WeatherApp:
     def __init__(self):
         self.window = tk.Tk()
         self.window.configure(pady=10, padx=10)
         self.window.title(WEATHER_FORECAST)
         self.window.geometry(GEOMETRY_SIZE)
-        self.unit = tk.StringVar(value=CELSIUS)
+        self.unit = tk.StringVar(value=METRIC)
         self.selected_sidebar_option = SEARCH
         self.sidebar_buttons = {}
         self.main = None
-        super().__init__()
+        self.search_page = SearchPage(unit=self.unit)
 
 
     def create_header(self):
@@ -29,16 +31,10 @@ class WeatherApp(SearchPage):
         units_frame = tk.Frame(header)
         units_frame.pack(side='right')
 
-        units_label = tk.Label(units_frame, text=UNITS, font=(ARIAL, 16))
-        units_label.pack(side='left')
-
-        for unit in TEMP_UNITS :
-            radio_input = tk.Radiobutton(units_frame, variable=self.unit, value=unit)
+        for unit, info in UNITS.items():
+            radio_input = tk.Radiobutton(units_frame, text=info['label'], font=(ARIAL, 16),
+                                         variable=self.unit, value=unit)
             radio_input.pack(side='left')
-            unit_label = tk.Label(units_frame,
-                                  text=unit,
-                                  font=(ARIAL, 24))
-            unit_label.pack(side='left')
 
         line = tk.Frame(self.window, height=1, bg='lightgray')
         line.pack(fill='x', pady=(10, 0))
@@ -72,7 +68,7 @@ class WeatherApp(SearchPage):
 
 
         if self.selected_sidebar_option == SEARCH :
-            super().create_search_page(self.main)
+            self.search_page.create_search_page(self.main)
         elif self.selected_sidebar_option == HISTORY :
             self.create_history_page()
         elif self.selected_sidebar_option == STATS :
@@ -83,8 +79,8 @@ class WeatherApp(SearchPage):
         actions = tk.Frame(window)
         actions.pack(fill='x', pady=10)
 
-        self.create_chart_button(actions)
-        self.create_favorites_button(actions)
+        self.search_page.create_chart_button(actions)
+        self.search_page.create_favorites_button(actions)
 
     def create_history_page(self):
         bg = self.window.cget('bg')

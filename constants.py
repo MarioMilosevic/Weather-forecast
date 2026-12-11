@@ -13,14 +13,20 @@ WEATHER_FORECAST = 'Weather Forecast'
 CELSIUS = 'C'
 FAHRENHEIT = 'F'
 
-UNITS='Units'
 
 TEMP_UNITS = (CELSIUS, FAHRENHEIT)
+
+METRIC = 'metric'
+
+IMPERIAL = 'imperial'
+
+UNITS = {
+    METRIC: {'label': 'Metric', 'temperature': '°C', 'speed': 'm/s'},
+    IMPERIAL: {'label': 'Imperial', 'temperature': '°F', 'speed': 'mph'},
+}
 
 GEOMETRY_SIZE = '1300x700'
 
 ARIAL = 'Arial'
 
 SEARCH_PAGE_COLUMNS = ('city', 'temp', 'description', 'time')
-
-# (grad, temperatura, opis, vreme pretrage)
