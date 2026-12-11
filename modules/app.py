@@ -1,11 +1,10 @@
 import tkinter as tk
-from tkinter import ttk
-from constants import (SIDEBAR_OPTIONS, SEARCH, WEATHER_FORECAST, GEOMETRY_SIZE,
-                       ARIAL, UNITS,
-METRIC,
-    HISTORY, STATS, SEARCH_PAGE_COLUMNS)
-from modules.SearchPage import SearchPage
+from constants import (SIDEBAR_OPTIONS, SEARCH, WEATHER_FORECAST,
+                       GEOMETRY_SIZE, ARIAL, UNITS, METRIC, HISTORY,
+                       STATS, SEARCH_PAGE_COLUMNS)
 from open_weather import WeatherApi
+from pages.SearchPage import SearchPage
+from pages.HistoryPage import HistoryPage
 
 
 
@@ -21,6 +20,7 @@ class WeatherApp:
         self.sidebar_buttons = {}
         self.main = None
         self.search_page = SearchPage(unit=self.unit, api=self.api)
+        self.history_page = HistoryPage()
 
 
     def create_header(self):
@@ -73,80 +73,10 @@ class WeatherApp:
         if self.selected_sidebar_option == SEARCH :
             self.search_page.create_search_page(self.main)
         elif self.selected_sidebar_option == HISTORY :
-            self.create_history_page()
+            self.history_page.create_history_page(self.main)
         elif self.selected_sidebar_option == STATS :
             self.create_stats_page()
 
-
-    def create_action(self, window):
-        actions = tk.Frame(window)
-        actions.pack(fill='x', pady=10)
-
-        self.search_page.create_chart_button(actions)
-        self.search_page.create_favorites_button(actions)
-
-    def create_history_page(self):
-        bg = self.window.cget('bg')
-
-        style = ttk.Style()
-        style.theme_use('clam')
-        style.configure('Treeview',
-                        font=(ARIAL, 16),
-                        rowheight=40,
-                        background=bg,
-                        fieldbackground=bg,
-                        borderwidth=0)
-        style.configure('Treeview.Heading',
-                        font=(ARIAL, 16, 'bold'),
-                        background=bg,
-                        relief='flat',
-                        padding=(4, 8))
-
-        title = tk.Label(self.main, text='History - last 20 searches', font=(ARIAL, 32))
-        title.pack(anchor='w', pady=(0, 15))
-
-        table = ttk.Treeview(self.main, columns=SEARCH_PAGE_COLUMNS,
-                             show='headings', height=10)
-
-        for heading in SEARCH_PAGE_COLUMNS:
-            table.heading(heading, text=heading.capitalize(), anchor='w')
-
-        # TODO: create hash-map and do for loop
-        table.column('city', width=250, anchor='w')
-        table.column('temp', width=100, anchor='w')
-        table.column('description', width=250, anchor='w')
-        table.column('time', width=200, anchor='w')
-
-        table.tag_configure('striped', background='#e2e2e2')
-        # TODO: will be rendered from database response
-        history = [
-            ('Beograd', '14°C', 'oblacno', '07.12. 14:32'),
-            ('Novi Sad', '12°C', 'kisa', '07.12. 14:30'),
-            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
-            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
-            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
-            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
-            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
-            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
-            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
-            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
-            ('Podgorica', '17°C', 'suncano', '07.12. 11:05'),
-        ]
-
-        for i, row in enumerate(history):
-            tag = 'striped' if i % 2 else ''
-            table.insert('', 'end', values=row, tags=(tag,))
-
-        table.bind('<Double-1>', self.on_history_click)
-        table.pack(fill='both', expand=True )
-
-    def on_history_click(self, event):
-        table = event.widget
-        selected = table.selection()
-        if selected:
-            city = table.item(selected[0])['values'][0]
-            # TODO: forward city to search_page as an argument to show info for that city
-            # self.create_search_page(city)
 
     def create_stats_page(self):
         title = tk.Label(self.main, text='Statistics', font=(ARIAL, 32))

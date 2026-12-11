@@ -1,6 +1,6 @@
 import tkinter as tk
 from constants import ARIAL, UNITS
-from regex_patterns import CITY_PATTERN
+from modules.regex_patterns import CITY_PATTERN
 
 
 class SearchPage:
@@ -132,6 +132,12 @@ class SearchPage:
 
         self.create_five_day_forecast_section(self.results, summaries)
 
+    def create_action(self, window):
+        actions = tk.Frame(window)
+        actions.pack(fill='x', pady=10)
+
+        self.create_chart_button(actions)
+        self.create_favorites_button(actions)
 
 
     def show_error(self, message):
