@@ -184,14 +184,12 @@ class SearchPage:
     def create_chart_button(self, window):
         chart = tk.Button(window, text="Chart", cursor='hand2',
                           font=(ARIAL, 14), padx=16, pady=6)
-        chart.pack(side='left', padx=(0, 10))  # 10px razmaka desno
+        chart.pack(side='left', padx=(0, 10))
 
     def create_favorites_button(self, window):
         favorites = tk.Button(window, text="Add to favorites", cursor='hand2',
                               font=(ARIAL, 14), padx=16, pady=6)
         favorites.pack(side='left')
-
-
 
 
     def create_search_page(self, window):
