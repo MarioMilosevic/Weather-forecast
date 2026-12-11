@@ -5,11 +5,14 @@ from constants import (SIDEBAR_OPTIONS, SEARCH, WEATHER_FORECAST, GEOMETRY_SIZE,
 METRIC,
     HISTORY, STATS, SEARCH_PAGE_COLUMNS)
 from modules.SearchPage import SearchPage
+from open_weather import WeatherApi
+
 
 
 class WeatherApp:
     def __init__(self):
         self.window = tk.Tk()
+        self.api = WeatherApi()
         self.window.configure(pady=10, padx=10)
         self.window.title(WEATHER_FORECAST)
         self.window.geometry(GEOMETRY_SIZE)
@@ -17,7 +20,7 @@ class WeatherApp:
         self.selected_sidebar_option = SEARCH
         self.sidebar_buttons = {}
         self.main = None
-        self.search_page = SearchPage(unit=self.unit)
+        self.search_page = SearchPage(unit=self.unit, api=self.api)
 
 
     def create_header(self):

@@ -38,6 +38,29 @@ class WeatherApi :
 
         except requests.exceptions.RequestException as error :
             print(f"Request failed {error}")
+
+    def get_daily_summary(self, weather_info):
+            days = {}
+            for entry in weather_info['list']:
+                date = entry['dt_txt'][:10]
+                if date not in days:
+                    days[date] = []
+                days[date].append(entry)
+
+            summary = []
+            for date, entries in days.items():
+                temps_min = [e['main']['temp_min'] for e in entries]
+                temps_max = [e['main']['temp_max'] for e in entries]
+                summary.append({
+                    'day': date[8:10] + '.' + date[5:7] + '.',
+                    'min': min(temps_min),
+                    'max': max(temps_max),
+                    'description': entries[len(entries) // 2]['weather'][0]['description'],
+                })
+            return summary[:5]
+
+
+
 # mario = WeatherApi()
 # kotor = mario.get_city_info('Kotor')
 # # print("prvi",kotor)
@@ -45,4 +68,7 @@ class WeatherApi :
 # longitude = kotor[0].get('lat', 0)
 #
 # vrijeme = mario.get_weather_info(lattitude, longitude, 'metric')
-# print("drugi",vrijeme)
+#
+# print(mario.get_daily_summary(vrijeme))
+
+
