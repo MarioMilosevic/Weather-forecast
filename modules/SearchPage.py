@@ -1,24 +1,37 @@
 import tkinter as tk
-from constants import ARIAL
+from constants import ARIAL, UNITS
 from open_weather import WeatherApi
-
+from regex_patterns import CITY_PATTERN
 
 
 class SearchPage(WeatherApi):
     def __init__(self, unit):
         super().__init__()
-        self.unit = unit
+        self.unit_var = unit
         self.results = None
+        self.last_city = None
+        self.unit_var.trace_add('write', lambda *args: self.refresh())
+
+    @property
+    def unit(self):
+        return self.unit_var.get()
 
     def create_search_page_header(self, window):
         header = tk.Frame(window, pady=15)
         header.pack(fill='x')
-        search_label = tk.Label(header, text='Input the city to get weather information', font=(ARIAL, 16))
+        search_label = tk.Label(header,
+                                text='Input the city to get weather information',
+                                font=(ARIAL, 16))
         search_label.pack(side='top', anchor='w', pady=(0,5))
         search = tk.Entry(header, font=(ARIAL, 16))
         search.pack(side='left', fill='x', expand=True, )
 
-        search_button = tk.Button(header, text='Search', cursor="hand2", command=lambda : self.search_city(search.get()))
+        def submit(event = None):
+            self.search_city(search.get())
+
+        search.bind("<Return>", submit)
+
+        search_button = tk.Button(header, text='Search', cursor="hand2", command=submit)
 
         search_button.pack(side='right')
 
@@ -37,8 +50,6 @@ class SearchPage(WeatherApi):
         city_info = tk.Frame(current_weather)
         city_info.pack(side='left', padx=20)
 
-        print("sta je ovo",info)
-
         city_name = info['city_name']
         country = info['country']
         feels_like = info['feels_like']
@@ -48,35 +59,49 @@ class SearchPage(WeatherApi):
         weather_description = info['weather_description']
 
 
-        city_name_label = tk.Label(city_info, text=f"{city_name}, {country}", font=("Arial", 24))
+        city_name_label = tk.Label(city_info, text=f"{city_name}, {country}", font=(ARIAL, 24))
         city_name_label.pack(anchor='w')
-        city_clouds = tk.Label(city_info, text=weather_description, font=("Arial", 12))
+        city_clouds = tk.Label(city_info, text=weather_description, font=(ARIAL, 12))
         city_clouds.pack(anchor='w')
 
         additional_info = tk.Frame(current_weather)
         additional_info.pack(side='right')
 
-        feels_like = tk.Label(additional_info, text=f'Feels like {feels_like} C')
+        current = UNITS[self.unit]
+
+        feels_like = tk.Label(additional_info, text=f'Feels like {feels_like} {current['temperature']}')
         feels_like.pack(anchor='w', pady=2)
 
         moist = tk.Label(additional_info, text=f"Humidity {humidity}%")
         moist.pack(anchor='w', pady=2)
 
-        wind = tk.Label(additional_info, text=f'Wind {wind} m/s')
+        wind = tk.Label(additional_info, text=f'Wind {wind} {current['speed']}')
         wind.pack(anchor='w', pady=2)
 
     def search_city(self, city):
+        city = city.strip()
+
+        if not city :
+            self.show_error("Enter a city name")
+            return
+        if not CITY_PATTERN.match(city) :
+            self.show_error('City can contain only letters, spaces and hyphens')
+            return
+
+        self.last_city = city
         data = super().get_city_info(city)
+
+        if not data :
+            self.show_error('City not found')
+            return
+
         searched_city = data[0]
         name = searched_city.get('name', "")
         latitude = searched_city.get("lat", 0)
         longitude = searched_city.get("lon", 0)
         country = searched_city.get("country", "")
-        print("unit prije",self.unit)
-        weather_info = super().get_weather_info(latitude, longitude, self.unit.get())
-        print("unit poslije ",self.unit)
+        weather_info = super().get_weather_info(latitude, longitude, self.unit)
         main = weather_info['list'][0]['main']
-        print("sta odje dobijem",main)
         weather = weather_info['list'][0]['weather'][0]
         wind = weather_info['list'][0]['wind']
         current_temp = main.get('temp', 0)
@@ -104,9 +129,18 @@ class SearchPage(WeatherApi):
 
         self.create_current_weather_section(self.results, current_weather_section_info)
 
+    def show_error(self, message):
+        for widget in self.results.winfo_children():
+            widget.destroy()
+        error_message = tk.Label(self.results, text=message, fg='#b4483c',
+                 font=(ARIAL, 12))
+        error_message.pack(anchor='w')
 
-        #     ovdje bih napravio tipa neki dictionary, i proslijedio ga u metodu koja pravi ove stvari
-        # tj, mozda bi nesto islo u ovo gore, a nesto u ovo dole to cu sutra
+
+
+    def refresh(self):
+        if self.last_city:
+            self.search_city(self.last_city)
 
     def create_five_day_forecast_section(self, window):
         section = tk.Frame(window)
