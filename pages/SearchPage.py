@@ -1,4 +1,5 @@
 import tkinter as tk
+from datetime import datetime
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from constants import ARIAL, UNITS
@@ -10,9 +11,13 @@ class SearchPage:
         self.api = api
         self.unit_var = unit
         self.results = None
-        self.last_city = None
+        # TODO: umjesto last city napraviti last search dictionary koji ce imati ove podatke
+        self.last_search_information = None
         self.unit_var.trace_add('write', lambda *args: self.refresh())
         self.forecast = []
+        # ovo ce sutradan biti zamjenjeno sa bazom
+        self.favorites = []
+
 
     @property
     def unit(self):
@@ -91,21 +96,21 @@ class SearchPage:
             self.show_error('City can contain only letters, spaces and hyphens')
             return
 
-        self.last_city = city
         data = self.api.get_city_info(city)
 
         if not data :
             self.show_error('City not found')
             return
 
-        searched_city = data[0]
-        name = searched_city.get('name', "")
+        self.load_weather(data[0])
+
+    def load_weather(self, searched_city):
+        city_name = searched_city.get('name', "")
         latitude = searched_city.get("lat", 0)
         longitude = searched_city.get("lon", 0)
         country = searched_city.get("country", "")
         weather_info = self.api.get_weather_info(latitude, longitude, self.unit)
         self.forecast = self.api.get_daily_summary(weather_info)
-
         main = weather_info['list'][0]['main']
         weather = weather_info['list'][0]['weather'][0]
         wind = weather_info['list'][0]['wind']
@@ -115,9 +120,17 @@ class SearchPage:
         icon = weather.get('icon', "")
         weather_description = weather.get('description', "")
         wind_speed = wind.get('speed', 0)
+        current_time = datetime.now().strftime("%d.%m.%Y %H:%M")
+
+        self.last_search_information = {
+            "city":city_name,
+            "temperature": current_temp,
+            "description":weather_description,
+            "time_of_search": current_time
+        }
 
         current_weather_section_info = {
-            "city_name": name,
+            "city_name": city_name,
             "country": country,
             "current_temp": current_temp,
             "feels_like": feels_like,
@@ -151,10 +164,10 @@ class SearchPage:
         error_message.pack(anchor='w')
 
 
-
     def refresh(self):
-        if self.last_city:
-            self.search_city(self.last_city)
+        if not self.last_search_information :
+            return
+        self.load_weather((self.last_search_information['city']))
 
     def create_five_day_forecast_section(self, window, summaries):
         section = tk.Frame(window)
@@ -191,7 +204,7 @@ class SearchPage:
 
     def show_chart(self):
         chart_window = tk.Toplevel(self.results)
-        chart_window.title(f"Chart - {self.last_city}")
+        chart_window.title(f"Chart - {self.last_search_information['city']}")
 
         days = [d['day'] for d in self.forecast]
         highs = [d['max'] for d in self.forecast]
@@ -212,13 +225,14 @@ class SearchPage:
         canvas.get_tk_widget().pack(fill='both', expand=True)
 
 
-
-
-
     def create_favorites_button(self, window):
         favorites = tk.Button(window, text="Add to favorites", cursor='hand2',
-                              font=(ARIAL, 14), padx=16, pady=6)
+                              font=(ARIAL, 14), padx=16, pady=6, command=self.save_to_favorites)
         favorites.pack(side='left')
+
+    def save_to_favorites(self):
+        # TODO: odje cemo da saljemo upit ka bazi da se ovo sacuva payload je spreman
+        self.favorites.append(self.last_search_information)
 
 
     def create_search_page(self, window):

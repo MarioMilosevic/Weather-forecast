@@ -1,5 +1,4 @@
 import tkinter as tk
-
 from constants import (SIDEBAR_OPTIONS, SEARCH, WEATHER_FORECAST,
                        GEOMETRY_SIZE, ARIAL, UNITS, METRIC, HISTORY,
                        STATS)
