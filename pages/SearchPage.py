@@ -3,20 +3,21 @@ from datetime import datetime
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from constants import ARIAL, UNITS
+from core.db import Database
 from modules.regex_patterns import CITY_PATTERN
 
 
 class SearchPage:
-    def __init__(self, unit, api):
+    def __init__(self, unit, api, database):
         self.api = api
         self.unit_var = unit
         self.results = None
-        # TODO: umjesto last city napraviti last search dictionary koji ce imati ove podatke
         self.last_search_information = None
         self.unit_var.trace_add('write', lambda *args: self.refresh())
         self.forecast = []
         # ovo ce sutradan biti zamjenjeno sa bazom
         self.favorites = []
+        self.database = database
 
 
     @property
@@ -120,7 +121,7 @@ class SearchPage:
         icon = weather.get('icon', "")
         weather_description = weather.get('description', "")
         wind_speed = wind.get('speed', 0)
-        current_time = datetime.now().strftime("%d.%m.%Y %H:%M")
+        current_time = datetime.now()
 
         self.last_search_information = {
             "city":city_name,
@@ -146,6 +147,9 @@ class SearchPage:
         self.create_current_weather_section(self.results, current_weather_section_info)
         self.create_five_day_forecast_section(self.results, self.forecast)
         self.create_action(self.results)
+        self.database.save_search(self.last_search_information)
+
+
 
 
     def create_action(self, window):

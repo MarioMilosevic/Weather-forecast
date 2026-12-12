@@ -6,6 +6,7 @@ from open_weather import WeatherApi
 from pages.HistoryPage import HistoryPage
 from pages.SearchPage import SearchPage
 from pages.StatsPage import StatsPage
+from core.db import Database
 
 
 class WeatherApp:
@@ -19,7 +20,8 @@ class WeatherApp:
         self.selected_sidebar_option = SEARCH
         self.sidebar_buttons = {}
         self.main = None
-        self.search_page = SearchPage(unit=self.unit, api=self.api)
+        self.db = Database()
+        self.search_page = SearchPage(unit=self.unit, api=self.api, database=self.db)
         self.history_page = HistoryPage()
         self.stats_page = StatsPage()
 
