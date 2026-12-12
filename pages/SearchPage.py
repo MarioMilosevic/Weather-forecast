@@ -1,4 +1,6 @@
 import tkinter as tk
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from constants import ARIAL, UNITS
 from modules.regex_patterns import CITY_PATTERN
 
@@ -10,6 +12,7 @@ class SearchPage:
         self.results = None
         self.last_city = None
         self.unit_var.trace_add('write', lambda *args: self.refresh())
+        self.forecast = []
 
     @property
     def unit(self):
@@ -101,7 +104,7 @@ class SearchPage:
         longitude = searched_city.get("lon", 0)
         country = searched_city.get("country", "")
         weather_info = self.api.get_weather_info(latitude, longitude, self.unit)
-        summaries = self.api.get_daily_summary(weather_info)
+        self.forecast = self.api.get_daily_summary(weather_info)
 
         main = weather_info['list'][0]['main']
         weather = weather_info['list'][0]['weather'][0]
@@ -116,7 +119,7 @@ class SearchPage:
         current_weather_section_info = {
             "city_name": name,
             "country": country,
-            "current_temp":current_temp,
+            "current_temp": current_temp,
             "feels_like": feels_like,
             "humidity": humidity,
             "wind": wind_speed,
@@ -128,9 +131,9 @@ class SearchPage:
             widget.destroy()
 
         self.create_current_weather_section(self.results, current_weather_section_info)
+        self.create_five_day_forecast_section(self.results, self.forecast)
+        self.create_action(self.results)
 
-
-        self.create_five_day_forecast_section(self.results, summaries)
 
     def create_action(self, window):
         actions = tk.Frame(window)
@@ -182,9 +185,35 @@ class SearchPage:
             tk.Label(card, text=f"Min: {min_temp} {current['temperature']}", font=(ARIAL, 10)).pack()
 
     def create_chart_button(self, window):
-        chart = tk.Button(window, text="Chart", cursor='hand2',
-                          font=(ARIAL, 14), padx=16, pady=6)
-        chart.pack(side='left', padx=(0, 10))
+        chart_button = tk.Button(window, text="Chart", cursor='hand2',
+                          font=(ARIAL, 14), padx=16, pady=6, command=self.show_chart)
+        chart_button.pack(side='left', padx=(0, 10))
+
+    def show_chart(self):
+        chart_window = tk.Toplevel(self.results)
+        chart_window.title(f"Chart - {self.last_city}")
+
+        days = [d['day'] for d in self.forecast]
+        highs = [d['max'] for d in self.forecast]
+        lows = [d['min'] for d in self.forecast]
+
+        figure = Figure(figsize=(6, 5), dpi=100)
+        ax = figure.add_subplot(111)
+        ax.plot(days, highs, color='#d62728', marker='o', label='Highest')
+        ax.plot(days, lows, color='#1f77b4', marker='o', label='Lowest')
+        ax.set_title('Temperature for the next 5 days')
+        ax.set_xlabel('Day')
+        ax.set_ylabel(f"Temperature ({UNITS[self.unit]['temperature']})")
+        ax.legend()
+        ax.grid(alpha=0.3)
+
+        canvas = FigureCanvasTkAgg(figure, master=chart_window)
+        canvas.draw()
+        canvas.get_tk_widget().pack(fill='both', expand=True)
+
+
+
+
 
     def create_favorites_button(self, window):
         favorites = tk.Button(window, text="Add to favorites", cursor='hand2',

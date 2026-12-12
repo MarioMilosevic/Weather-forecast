@@ -1,12 +1,12 @@
 import tkinter as tk
+
 from constants import (SIDEBAR_OPTIONS, SEARCH, WEATHER_FORECAST,
                        GEOMETRY_SIZE, ARIAL, UNITS, METRIC, HISTORY,
-                       STATS, SEARCH_PAGE_COLUMNS)
+                       STATS)
 from open_weather import WeatherApi
-from pages.SearchPage import SearchPage
 from pages.HistoryPage import HistoryPage
+from pages.SearchPage import SearchPage
 from pages.StatsPage import StatsPage
-
 
 
 class WeatherApp:
@@ -23,7 +23,6 @@ class WeatherApp:
         self.search_page = SearchPage(unit=self.unit, api=self.api)
         self.history_page = HistoryPage()
         self.stats_page = StatsPage()
-
 
     def create_header(self):
         header = tk.Frame(self.window)
@@ -54,7 +53,7 @@ class WeatherApp:
                                text=option,
                                font=(ARIAL, 12),
                                cursor="hand2",
-                               command=lambda opt = option : self.change_sidebar_option(opt))
+                               command=lambda opt=option: self.change_sidebar_option(opt))
             button.pack(fill='x', pady=10)
             self.sidebar_buttons[option] = button
         self.update_sidebar_styles()
@@ -62,21 +61,19 @@ class WeatherApp:
         line = tk.Frame(self.window, width=1, bg='lightgray')
         line.pack(side='left', fill='y', padx=10)
 
-
     def create_main(self):
-        if self.main is None :
+        if self.main is None:
             self.main = tk.Frame(self.window)
             self.main.pack(side='left', fill='both', expand=True)
 
-        for widget in self.main.winfo_children() :
+        for widget in self.main.winfo_children():
             widget.destroy()
 
-
-        if self.selected_sidebar_option == SEARCH :
+        if self.selected_sidebar_option == SEARCH:
             self.search_page.create_search_page(self.main)
-        elif self.selected_sidebar_option == HISTORY :
+        elif self.selected_sidebar_option == HISTORY:
             self.history_page.create_history_page(self.main)
-        elif self.selected_sidebar_option == STATS :
+        elif self.selected_sidebar_option == STATS:
             self.stats_page.create_stats_page(self.main)
 
     def change_sidebar_option(self, option):
@@ -90,7 +87,6 @@ class WeatherApp:
                 button.config(bg='#2563eb', fg='white', relief='sunken')
             else:
                 button.config(bg='#f0f0f0', fg='black', relief='raised')
-
 
     def start(self):
         self.create_header()
