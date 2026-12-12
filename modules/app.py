@@ -22,7 +22,7 @@ class WeatherApp:
         self.main = None
         self.db = Database()
         self.search_page = SearchPage(unit=self.unit, api=self.api, database=self.db)
-        self.history_page = HistoryPage()
+        self.history_page = HistoryPage(database=self.db)
         self.stats_page = StatsPage()
 
     def create_header(self):

@@ -33,3 +33,17 @@ class Database:
             raise
         finally:
             cursor.close()
+
+    def get_all_searches(self):
+        cursor = self._get_connection().cursor()
+        query = 'SELECT * FROM forecast ORDER BY time_of_search DESC LIMIT 20'
+
+        try:
+            cursor.execute(query)
+            return cursor.fetchall()
+        except pymysql.MySQLError as error:
+            print(f'Database error: {error}')
+            return []
+        finally:
+            cursor.close()
+
