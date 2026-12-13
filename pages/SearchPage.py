@@ -244,8 +244,13 @@ class SearchPage:
         # TODO: odje cemo da saljemo upit ka bazi da se ovo sacuva payload je spreman
         self.favorites.append(self.last_search_information)
 
+    def reset(self):
+        self.last_searched_city = None
+        self.last_search_information = None
+        self.forecast = None
 
     def create_search_page(self, window, city):
+        self.reset()
         self.create_search_page_header(window)
         self.results = tk.Frame(window)
         self.results.pack(fill='both', expand=True)
