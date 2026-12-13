@@ -13,6 +13,7 @@ class SearchPage:
         self.unit_var = unit
         self.results = None
         self.last_search_information = None
+        self.last_searched_city = None
         self.unit_var.trace_add('write', lambda *args: self.refresh())
         self.forecast = []
         # ovo ce sutradan biti zamjenjeno sa bazom
@@ -104,6 +105,8 @@ class SearchPage:
             return
 
         self.load_weather(data[0])
+        self.database.save_search(self.last_search_information)
+
 
     def load_weather(self, searched_city):
         city_name = searched_city.get('name', "")
@@ -127,8 +130,10 @@ class SearchPage:
             "city":city_name,
             "temperature": current_temp,
             "description":weather_description,
-            "time_of_search": current_time
+            "time_of_search": current_time,
         }
+
+        self.last_searched_city = searched_city
 
         current_weather_section_info = {
             "city_name": city_name,
@@ -147,7 +152,6 @@ class SearchPage:
         self.create_current_weather_section(self.results, current_weather_section_info)
         self.create_five_day_forecast_section(self.results, self.forecast)
         self.create_action(self.results)
-        self.database.save_search(self.last_search_information)
 
 
 
@@ -171,7 +175,9 @@ class SearchPage:
     def refresh(self):
         if not self.last_search_information :
             return
-        self.load_weather((self.last_search_information['city']))
+        if self.results is None or not self.results.winfo_exists():
+            return
+        self.load_weather(self.last_searched_city)
 
     def create_five_day_forecast_section(self, window, summaries):
         section = tk.Frame(window)
@@ -239,7 +245,10 @@ class SearchPage:
         self.favorites.append(self.last_search_information)
 
 
-    def create_search_page(self, window):
+    def create_search_page(self, window, city):
         self.create_search_page_header(window)
         self.results = tk.Frame(window)
         self.results.pack(fill='both', expand=True)
+
+        if city :
+            self.search_city(city)

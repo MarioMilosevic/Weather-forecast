@@ -22,7 +22,7 @@ class WeatherApp:
         self.main = None
         self.db = Database()
         self.search_page = SearchPage(unit=self.unit, api=self.api, database=self.db)
-        self.history_page = HistoryPage(database=self.db)
+        self.history_page = HistoryPage(database=self.db, on_city_selected=self.show_city)
         self.stats_page = StatsPage()
 
     def create_header(self):
@@ -62,7 +62,7 @@ class WeatherApp:
         line = tk.Frame(self.window, width=1, bg='lightgray')
         line.pack(side='left', fill='y', padx=10)
 
-    def create_main(self):
+    def create_main(self, city=None):
         if self.main is None:
             self.main = tk.Frame(self.window)
             self.main.pack(side='left', fill='both', expand=True)
@@ -71,7 +71,7 @@ class WeatherApp:
             widget.destroy()
 
         if self.selected_sidebar_option == SEARCH:
-            self.search_page.create_search_page(self.main)
+            self.search_page.create_search_page(self.main, city)
         elif self.selected_sidebar_option == HISTORY:
             self.history_page.create_history_page(self.main)
         elif self.selected_sidebar_option == STATS:
@@ -81,6 +81,11 @@ class WeatherApp:
         self.selected_sidebar_option = option
         self.update_sidebar_styles()
         self.create_main()
+
+    def show_city(self, city):
+        self.selected_sidebar_option = SEARCH
+        self.update_sidebar_styles()
+        self.create_main(city)
 
     def update_sidebar_styles(self):
         for option, button in self.sidebar_buttons.items():
