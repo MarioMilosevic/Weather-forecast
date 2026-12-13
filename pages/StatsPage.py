@@ -1,10 +1,12 @@
 import tkinter as tk
 from constants import ARIAL
+from core.db import Database
 
 
 class StatsPage:
-    def __init__(self):
+    def __init__(self, database):
         self.results = None
+        self.database = database
 
     def create_stats_page(self, window):
         title = tk.Label(window, text='Statistics', font=(ARIAL, 32))
@@ -15,9 +17,13 @@ class StatsPage:
         cards.columnconfigure(0, weight=1, uniform='cards')  # dvije jednake kolone
         cards.columnconfigure(1, weight=1, uniform='cards')
 
+        most_searched_city_data = self.database.get_most_searched_city()
+        highest_recorded_temperature_data = self.database.get_highest_recorded_temperature()
+        # {'city': 'Kotor', 'searches': 3}
+        # {'city': 'Madagascar', 'temperature': 22}
         # privremeni podaci, kasnije iz baze
-        self.create_stat_card(cards, 0, 'Most searched city', 'Beograd', '7 searches')
-        self.create_stat_card(cards, 1, 'Hottest recorded temperature', '19°C', 'Podgorica, 03.12.')
+        self.create_stat_card(cards, 0, 'Most searched city', most_searched_city_data['city'], f"{most_searched_city_data['searches']} searches")
+        self.create_stat_card(cards, 1, 'Hottest recorded temperature', f"{highest_recorded_temperature_data['temperature']} °C", highest_recorded_temperature_data['city'])
 
     def create_stat_card(self, window, column, label, value, details):
         card = tk.Frame(window, highlightthickness=1,

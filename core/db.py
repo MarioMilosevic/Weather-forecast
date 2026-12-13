@@ -1,8 +1,5 @@
 import pymysql
 
-import constants
-
-
 class Database:
     def __init__(self):
         self.__connection = pymysql.connect(
@@ -45,5 +42,25 @@ class Database:
             print(f'Database error: {error}')
             return []
         finally:
+            cursor.close()
+
+    def get_most_searched_city(self):
+        cursor = self._get_connection().cursor()
+        query = 'SELECT city, COUNT(*) AS searches FROM forecast GROUP BY city ORDER BY searches DESC limit 1'
+
+        try:
+            cursor.execute(query)
+            return cursor.fetchone()
+        finally :
+            cursor.close()
+
+
+    def get_highest_recorded_temperature(self):
+        query = 'SELECT city, temperature FROM forecast ORDER BY temperature DESC LIMIT 1'
+        cursor = self._get_connection().cursor()
+        try:
+            cursor.execute(query)
+            return cursor.fetchone()
+        finally :
             cursor.close()
 

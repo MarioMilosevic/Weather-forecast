@@ -23,7 +23,7 @@ class WeatherApp:
         self.db = Database()
         self.search_page = SearchPage(unit=self.unit, api=self.api, database=self.db)
         self.history_page = HistoryPage(database=self.db, on_city_selected=self.show_city)
-        self.stats_page = StatsPage()
+        self.stats_page = StatsPage(database=self.db)
 
     def create_header(self):
         header = tk.Frame(self.window)
