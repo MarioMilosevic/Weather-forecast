@@ -2,8 +2,7 @@ import tkinter as tk
 from datetime import datetime
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from constants import ARIAL, UNITS
-from core.db import Database
+from constants import ARIAL, UNITS, SEARCH_PAGE_HEADER_TITLE,SEARCH
 from modules.regex_patterns import CITY_PATTERN
 
 
@@ -27,7 +26,7 @@ class SearchPage:
         header = tk.Frame(window, pady=15)
         header.pack(fill='x')
         search_label = tk.Label(header,
-                                text='Input the city to get weather information',
+                                text=SEARCH_PAGE_HEADER_TITLE,
                                 font=(ARIAL, 16))
         search_label.pack(side='top', anchor='w', pady=(0,5))
         search = tk.Entry(header, font=(ARIAL, 16))
@@ -38,7 +37,7 @@ class SearchPage:
 
         search.bind("<Return>", submit)
 
-        search_button = tk.Button(header, text='Search', cursor="hand2", command=submit)
+        search_button = tk.Button(header, text=SEARCH, cursor="hand2", command=submit)
 
         search_button.pack(side='right')
 
@@ -46,13 +45,6 @@ class SearchPage:
         current_weather = tk.Frame(window, highlightthickness=1,
                                    highlightbackground='lightgray', padx=20, pady=15)
         current_weather.pack(fill='x', pady=(15, 0))
-
-        icon = tk.Frame(current_weather, width=80, height=80,
-                        highlightthickness=1, highlightbackground='lightgray')
-        icon.pack(side='left')
-        icon.pack_propagate(False)
-        pillow_icon = tk.Label(icon, text="Icon")
-        pillow_icon.pack(expand=True)
 
         city_info = tk.Frame(current_weather)
         city_info.pack(side='left', padx=20)
@@ -63,8 +55,6 @@ class SearchPage:
         feels_like = info['feels_like']
         humidity = info['humidity']
         wind = info['wind']
-        # TODO: mozda ikonicu da prikazem pillow biblioteka neka vidjecu
-        info_icon = info['icon']
         weather_description = info['weather_description']
 
         current = UNITS[self.unit]
@@ -120,7 +110,6 @@ class SearchPage:
         current_temp = main.get('temp', 0)
         feels_like = main.get('feels_like', 0)
         humidity = main.get('humidity', "")
-        icon = weather.get('icon', "")
         weather_description = weather.get('description', "")
         wind_speed = wind.get('speed', 0)
         current_time = datetime.now()
@@ -141,7 +130,6 @@ class SearchPage:
             "feels_like": feels_like,
             "humidity": humidity,
             "wind": wind_speed,
-            "icon": icon,
             "weather_description": weather_description
         }
 

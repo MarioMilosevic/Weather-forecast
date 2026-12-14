@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-from constants import ARIAL, HISTORY_PAGE_TABLE_COLUMNS
+from constants import ARIAL, HISTORY_PAGE_TABLE_COLUMNS,HISTORY_PAGE_HEADER_TITLE
 
 
 class HistoryPage:
@@ -13,23 +13,8 @@ class HistoryPage:
     def create_history_page(self, window):
         self.results = tk.Frame(window)
         self.results.pack(fill='both', expand=True)
-        bg = window.cget('bg')
 
-        style = ttk.Style()
-        style.theme_use('clam')
-        style.configure('Treeview',
-                        font=(ARIAL, 16),
-                        rowheight=40,
-                        background=bg,
-                        fieldbackground=bg,
-                        borderwidth=0)
-        style.configure('Treeview.Heading',
-                        font=(ARIAL, 16, 'bold'),
-                        background=bg,
-                        relief='flat',
-                        padding=(4, 8))
-
-        title = tk.Label(self.results, text='History - last 20 searches', font=(ARIAL, 32))
+        title = tk.Label(self.results, text=HISTORY_PAGE_HEADER_TITLE, font=(ARIAL, 32))
         title.pack(anchor='w', pady=(0, 15))
 
         table = ttk.Treeview(self.results, columns=tuple(HISTORY_PAGE_TABLE_COLUMNS),

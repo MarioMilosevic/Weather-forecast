@@ -44,3 +44,9 @@ HISTORY_PAGE_TABLE_COLUMNS = {
 }
 
 FAVORITES_PAGE_TABLE_COLUMNS = {'city': {'width': 400, 'anchor': 'w'}}
+
+SEARCH_PAGE_HEADER_TITLE = 'Input the city to get weather information'
+
+HISTORY_PAGE_HEADER_TITLE = 'History - last 20 searches'
+
+FAVORITE_PAGE_HEADER_TITLE = 'Favorite cities'

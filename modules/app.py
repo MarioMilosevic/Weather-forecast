@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import ttk
 from constants import (SIDEBAR_OPTIONS, SEARCH, WEATHER_FORECAST,
                        GEOMETRY_SIZE, ARIAL, UNITS, METRIC, HISTORY,FAVORITES,
                        STATS)
@@ -98,7 +99,25 @@ class WeatherApp:
             else:
                 button.config(bg='#f0f0f0', fg='black', relief='raised')
 
+
+    def apply_table_style(self):
+        bg = self.window.cget('bg')
+        style = ttk.Style()
+        style.theme_use('clam')
+        style.configure('Treeview',
+                        font=(ARIAL, 16),
+                        rowheight=40,
+                        background=bg,
+                        fieldbackground=bg,
+                        borderwidth=0)
+        style.configure('Treeview.Heading',
+                        font=(ARIAL, 16, 'bold'),
+                        background=bg,
+                        relief='flat',
+                        padding=(4, 8))
+
     def start(self):
+        self.apply_table_style()
         self.create_header()
         self.create_sidebar()
         self.create_main()

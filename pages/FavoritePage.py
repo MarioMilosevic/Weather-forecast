@@ -1,7 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
-from constants import ARIAL, FAVORITES_PAGE_TABLE_COLUMNS
-from core.db import Database
+from constants import ARIAL, FAVORITES_PAGE_TABLE_COLUMNS,FAVORITE_PAGE_HEADER_TITLE
 
 
 class FavoritePage:
@@ -14,7 +13,7 @@ class FavoritePage:
         results = tk.Frame(window)
         results.pack(fill='both', expand=True)
 
-        title = tk.Label(results, text='Favorites', font=(ARIAL, 32))
+        title = tk.Label(results, text=FAVORITE_PAGE_HEADER_TITLE, font=(ARIAL, 32))
         title.pack(anchor='w', pady=(0, 15))
 
         table = ttk.Treeview(results, columns=tuple(FAVORITES_PAGE_TABLE_COLUMNS),

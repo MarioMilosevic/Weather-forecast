@@ -60,15 +60,3 @@ class WeatherApi :
             return summary[:5]
 
 
-
-# mario = WeatherApi()
-# kotor = mario.get_city_info('Kotor')
-# # print("prvi",kotor)
-# lattitude = kotor[0].get('lat', 0)
-# longitude = kotor[0].get('lat', 0)
-#
-# vrijeme = mario.get_weather_info(lattitude, longitude, 'metric')
-#
-# print(mario.get_daily_summary(vrijeme))
-
-
