@@ -64,3 +64,23 @@ class Database:
         finally :
             cursor.close()
 
+    def add_favorite_city(self, city):
+        cursor = self._get_connection().cursor()
+        query = 'INSERT INTO favorites (city) VALUES (%s) ON DUPLICATE KEY UPDATE city = city'
+        try:
+            cursor.execute(query, (city,))
+            self._get_connection().commit()
+        except pymysql.MySQLError:
+            self._get_connection().rollback()
+            raise
+        finally:
+            cursor.close()
+
+    def get_favorite_cities(self):
+        cursor = self._get_connection().cursor()
+        query = 'SELECT city FROM favorites ORDER BY created_at DESC'
+        try:
+            cursor.execute(query)
+            return cursor.fetchall()
+        finally:
+            cursor.close()

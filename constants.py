@@ -42,3 +42,5 @@ HISTORY_PAGE_TABLE_COLUMNS = {
         "width": 200, "anchor": 'w'
     }
 }
+
+FAVORITES_PAGE_TABLE_COLUMNS = {'city': {'width': 400, 'anchor': 'w'}}

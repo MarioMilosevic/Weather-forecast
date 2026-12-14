@@ -1,11 +1,12 @@
 import tkinter as tk
 from constants import (SIDEBAR_OPTIONS, SEARCH, WEATHER_FORECAST,
-                       GEOMETRY_SIZE, ARIAL, UNITS, METRIC, HISTORY,
+                       GEOMETRY_SIZE, ARIAL, UNITS, METRIC, HISTORY,FAVORITES,
                        STATS)
 from open_weather import WeatherApi
 from pages.HistoryPage import HistoryPage
 from pages.SearchPage import SearchPage
 from pages.StatsPage import StatsPage
+from pages.FavoritePage import FavoritePage
 from core.db import Database
 
 
@@ -24,6 +25,7 @@ class WeatherApp:
         self.search_page = SearchPage(unit=self.unit, api=self.api, database=self.db)
         self.history_page = HistoryPage(database=self.db, on_city_selected=self.show_city)
         self.stats_page = StatsPage(database=self.db)
+        self.favorite_page = FavoritePage(database=self.db, on_city_selected=self.show_city)
 
     def create_header(self):
         header = tk.Frame(self.window)
@@ -76,6 +78,8 @@ class WeatherApp:
             self.history_page.create_history_page(self.main)
         elif self.selected_sidebar_option == STATS:
             self.stats_page.create_stats_page(self.main)
+        elif self.selected_sidebar_option == FAVORITES :
+            self.favorite_page.create_favorite_page(self.main)
 
     def change_sidebar_option(self, option):
         self.selected_sidebar_option = option

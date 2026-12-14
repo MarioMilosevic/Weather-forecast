@@ -16,8 +16,6 @@ class SearchPage:
         self.last_searched_city = None
         self.unit_var.trace_add('write', lambda *args: self.refresh())
         self.forecast = []
-        # ovo ce sutradan biti zamjenjeno sa bazom
-        self.favorites = []
         self.database = database
 
 
@@ -65,6 +63,7 @@ class SearchPage:
         feels_like = info['feels_like']
         humidity = info['humidity']
         wind = info['wind']
+        # TODO: mozda ikonicu da prikazem pillow biblioteka neka vidjecu
         info_icon = info['icon']
         weather_description = info['weather_description']
 
@@ -154,8 +153,6 @@ class SearchPage:
         self.create_action(self.results)
 
 
-
-
     def create_action(self, window):
         actions = tk.Frame(window)
         actions.pack(fill='x', pady=10)
@@ -241,8 +238,7 @@ class SearchPage:
         favorites.pack(side='left')
 
     def save_to_favorites(self):
-        # TODO: odje cemo da saljemo upit ka bazi da se ovo sacuva payload je spreman
-        self.favorites.append(self.last_search_information)
+        self.database.add_favorite_city(self.last_search_information['city'])
 
     def reset(self):
         self.last_searched_city = None
